@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, BookOpen, Calendar, Sparkles,
+  LayoutDashboard, BookOpen, Calendar,
   BarChart3, Settings, MessageSquare,
   type LucideIcon,
 } from "lucide-react";

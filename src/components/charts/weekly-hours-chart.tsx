@@ -27,7 +27,7 @@ export function WeeklyHoursChart({ data }: WeeklyHoursChartProps) {
             borderRadius: "8px",
             fontSize: "12px",
           }}
-          formatter={(value: number) => [`${value}h`, "Hours"]}
+          formatter={(value) => [`${value}h`, "Hours"]}
         />
         <Bar dataKey="hours" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
       </BarChart>

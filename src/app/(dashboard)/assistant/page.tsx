@@ -27,7 +27,7 @@ export default function AssistantPage() {
   }, []);
 
   useEffect(() => {
-    if (!activeId) { setMessages([]); return; }
+    if (!activeId) return;
     assistantService.getMessages(activeId).then(setMessages);
   }, [activeId]);
 

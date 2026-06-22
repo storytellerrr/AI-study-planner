@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import type { StudySession } from "@/types";
 import { timetableService } from "@/services";
 
 export function useSessions() {
   const [sessions, setSessions] = useState<StudySession[]>([]);
   const [loading, setLoading] = useState(true);
+  const [initialized, setInitialized] = useState(false);
 
   const fetchSessions = useCallback(async () => {
     setLoading(true);
@@ -20,7 +21,10 @@ export function useSessions() {
     }
   }, []);
 
-  useEffect(() => { fetchSessions(); }, [fetchSessions]);
+  if (!initialized) {
+    setInitialized(true);
+    fetchSessions();
+  }
 
   const toggleComplete = async (id: string) => {
     const session = sessions.find((s) => s.id === id);

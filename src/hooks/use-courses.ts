@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import type { Course } from "@/types";
 import { courseService } from "@/services";
 
@@ -8,6 +8,7 @@ export function useCourses() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [initialized, setInitialized] = useState(false);
 
   const fetchCourses = useCallback(async () => {
     setLoading(true);
@@ -22,7 +23,10 @@ export function useCourses() {
     }
   }, []);
 
-  useEffect(() => { fetchCourses(); }, [fetchCourses]);
+  if (!initialized) {
+    setInitialized(true);
+    fetchCourses();
+  }
 
   const addCourse = async (course: Omit<Course, "id">) => {
     const created = await courseService.create(course);

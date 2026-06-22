@@ -37,7 +37,7 @@ export function CourseCompletionChart({ data }: CourseCompletionChartProps) {
             borderRadius: "8px",
             fontSize: "12px",
           }}
-          formatter={(value: number) => [`${value}h`, "Hours"]}
+          formatter={(value) => [`${value}h`, "Hours"]}
         />
         <Legend
           verticalAlign="bottom"

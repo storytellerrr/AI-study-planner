@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { UpcomingSessions } from "@/components/dashboard/upcoming-sessions";
-import { progressService, timetableService, courseService } from "@/services";
+import { progressService, timetableService } from "@/services";
 import type { ProgressStats, StudySession, CourseProgress } from "@/types";
 
 export default function DashboardPage() {
