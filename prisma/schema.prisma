@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subjects       Subject[]
+  studyPlans     StudyPlan[]
+  quizAttempts   QuizAttempt[]
+  flashcardDecks FlashcardDeck[]
+  notes          Note[]
+  testAttempts   TestAttempt[]
+  chatMessages   ChatMessage[]
+}
+
+model Subject {
+  id         String           @id @default(cuid())
+  name       String
+  color      String           @default("#6366f1")
+  difficulty SubjectDifficulty @default(MEDIUM)
+  userId     String
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studySessions  StudySession[]
+  quizzes        Quiz[]
+  flashcardDecks FlashcardDeck[]
+  notes          Note[]
+  tests          Test[]
+  weeklyGoals    WeeklyGoal[]
+}
+
+enum SubjectDifficulty {
+  EASY
+  MEDIUM
+  HARD
+  EXPERT
+}
+
+model StudyPlan {
+  id        String   @id @default(cuid())
+  title     String
+  startDate DateTime
+  endDate   DateTime
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions StudySession[]
+}
+
+model StudySession {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  date        DateTime
+  startTime   String
+  endTime     String
+  completed   Boolean       @default(false)
+  subjectId   String
+  studyPlanId String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  subject   Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  studyPlan StudyPlan @relation(fields: [studyPlanId], references: [id], onDelete: Cascade)
+}
+
+model Quiz {
+  id        String   @id @default(cuid())
+  title     String
+  subjectId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subject   Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+}
+
+model QuizQuestion {
+  id            String   @id @default(cuid())
+  question      String
+  options       String   // JSON array of options
+  correctAnswer Int      // Index of correct option
+  explanation   String?
+  quizId        String
+
+  quiz    Quiz           @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+}
+
+model QuizAttempt {
+  id          String   @id @default(cuid())
+  score       Float
+  totalPoints Int
+  quizId      String
+  userId      String
+  completedAt DateTime @default(now())
+
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+}
+
+model QuizAnswer {
+  id             String @id @default(cuid())
+  selectedAnswer Int
+  isCorrect      Boolean
+  questionId     String
+  attemptId      String
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  attempt  QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+}
+
+model FlashcardDeck {
+  id        String   @id @default(cuid())
+  title     String
+  subjectId String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subject    Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcards Flashcard[]
+}
+
+model Flashcard {
+  id        String   @id @default(cuid())
+  front     String
+  back      String
+  mastery   Int      @default(0) // 0-5 scale
+  nextReview DateTime @default(now())
+  deckId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deck FlashcardDeck @relation(fields: [deckId], references: [id], onDelete: Cascade)
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  content   String   // Rich text / markdown content
+  type      NoteType @default(PERSONAL)
+  sourceUrl String?  // Original PDF URL if uploaded
+  subjectId String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum NoteType {
+  PERSONAL
+  TEACHER
+  AI_SUMMARY
+  PDF_EXTRACT
+}
+
+model Test {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  timeLimit   Int?     // in minutes
+  subjectId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subject   Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  questions TestQuestion[]
+  attempts  TestAttempt[]
+}
+
+model TestQuestion {
+  id       String       @id @default(cuid())
+  question String
+  type     QuestionType @default(WRITTEN)
+  rubric   String?      // Grading rubric for AI evaluation
+  maxScore Int          @default(10)
+  testId   String
+
+  test    Test         @relation(fields: [testId], references: [id], onDelete: Cascade)
+  answers TestAnswer[]
+}
+
+enum QuestionType {
+  WRITTEN
+  SHORT_ANSWER
+  ESSAY
+  MULTIPLE_CHOICE
+}
+
+model TestAttempt {
+  id          String   @id @default(cuid())
+  score       Float?
+  totalScore  Int
+  feedback    String?  // AI-generated feedback
+  testId      String
+  userId      String
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  test    Test         @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers TestAnswer[]
+}
+
+model TestAnswer {
+  id         String  @id @default(cuid())
+  answer     String
+  score      Float?
+  feedback   String? // AI-generated feedback per answer
+  questionId String
+  attemptId  String
+
+  question TestQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  attempt  TestAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+}
+
+model WeeklyGoal {
+  id            String   @id @default(cuid())
+  weekStart     DateTime
+  targetHours   Float
+  completedHours Float   @default(0)
+  subjectId     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  role      String   // "user" | "assistant"
+  content   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UploadedFile {
+  id        String   @id @default(cuid())
+  filename  String
+  mimeType  String
+  size      Int
+  path      String
+  createdAt DateTime @default(now())
+}
