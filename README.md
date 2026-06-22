@@ -1,139 +1,133 @@
-# StudyAI - AI Study Timetable Optimizer
+# StudyAI - AI-Powered Study Planner
 
-A modern, responsive, production-ready frontend MVP for an AI-powered study timetable optimizer. Built with **Next.js 15** (App Router), **TypeScript**, **Tailwind CSS v4**, and **Shadcn UI**.
+An intelligent study planning application built with Next.js, powered by AI to help students organize their learning, generate study materials, and track progress.
 
 ## Features
 
-### Authentication Module
-- Login, Register, and Forgot Password pages at `/auth/*`
-- Form validation using **Zod** schemas
-- JWT token storage (localStorage/sessionStorage based on "remember me")
-- Protected route guard with automatic redirect
-- Loading states and error handling
-
-### Dashboard
-- Overview widgets: Total Courses, Hours This Week, Study Streak, Completed Sessions
-- Upcoming study sessions list
-- Course progress breakdown with progress bars
-- Quick action links
-
-### Course Management
-- Full CRUD: list, create (`/courses/new`), edit (`/courses/[id]`), delete
-- Search courses by title/description
-- Filter by priority (low/medium/high)
-- Course cards with color coding, difficulty, deadline, and progress
-
-### Timetable Module
-- **Weekly calendar view** — 7-day × 13-hour grid with colored session blocks
-- **Daily agenda view** — sessions grouped by day with completion toggles
-- Week navigation with today highlighting
-- Mark sessions as completed
-
-### Progress Tracker
-- **Weekly study hours** bar chart (Recharts)
-- **Course time distribution** pie chart
-- Per-course progress breakdown with completion rates
-- Stat cards: hours, streak, completion rate, avg session duration
-
-### AI Study Assistant
-- ChatGPT-like chat interface with conversation sidebar
-- **Markdown rendering** with `react-markdown` + `remark-gfm`
-- **Syntax-highlighted code blocks** with `react-syntax-highlighter`
-- Copy message functionality
-- Typing indicator with animated dots
-- Auto-scroll to latest message
-- Create/delete conversations
-
-### Settings
-- Profile editing (name, email, timezone)
-- Notification preferences (email, reminders, weekly report, streak alerts)
-- Appearance: Light / Dark / System theme toggle
-- Account management: change password, delete account
-
-### Design
-- **Mobile-first responsive design** — works on desktop, tablet, and mobile
-- Collapsible sidebar on desktop, slide-out sheet on mobile
-- Dark/light mode with persistent theme (Zustand + localStorage)
-- Modern educational SaaS aesthetic: minimalistic, professional, accessible
+- **AI Study Assistant** - Chat with an AI tutor for explanations, study tips, and concept clarification
+- **Quiz Generation** - AI-generated multiple-choice quizzes on any topic with instant scoring
+- **Flashcard Generation** - Create flashcard decks from topics or uploaded content with spaced repetition
+- **PDF Upload & Notes** - Upload PDFs for text extraction, create personal/teacher notes, and generate AI summaries
+- **Subject Management** - Organize subjects with difficulty levels (Easy/Medium/Hard/Expert)
+- **Weekly Study Plans** - AI-generated personalized study schedules based on goals and preferences
+- **Written Tests** - AI-generated written/essay tests with automatic AI-powered grading
+- **Performance Analytics** - Track quiz scores, test results, study hours, and flashcard mastery
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 16 (App Router) |
-| Language | TypeScript (strict mode) |
-| Styling | Tailwind CSS v4 |
-| Components | Shadcn UI v4 (base-ui) |
-| State | Zustand |
-| HTTP Client | Axios (with interceptors) |
-| Validation | Zod |
-| Charts | Recharts |
-| Markdown | react-markdown + remark-gfm |
-| Code Highlighting | react-syntax-highlighter |
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4
+- **Database**: SQLite via [Prisma ORM](https://www.prisma.io/)
+- **AI**: [OpenAI API](https://platform.openai.com/) (GPT-4o-mini)
+- **PDF Parsing**: pdf-parse
+- **Validation**: Zod
+- **Icons**: react-icons (Lucide)
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20+
+- npm
+- OpenAI API key (for AI features)
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/storytellerrr/AI-study-planner.git
+cd AI-study-planner
+
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env and add your OpenAI API key
+
+# Initialize the database
+npx prisma db push
+npx prisma generate
+
+# Start the development server
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Project Structure
 
 ```
 src/
-├── app/                    # Next.js App Router pages
-│   ├── (auth)/             # Auth group: login, register, forgot-password
-│   ├── (dashboard)/        # Protected group: dashboard, courses, timetable, etc.
-│   ├── layout.tsx          # Root layout with providers
-│   └── page.tsx            # Landing page
-├── components/
-│   ├── ui/                 # Shadcn UI primitives
-│   ├── layout/             # Sidebar, TopBar, MobileNav, AppShell, ThemeProvider
-│   ├── dashboard/          # StatCard, UpcomingSessions widgets
-│   └── charts/             # WeeklyHoursChart, CourseCompletionChart
-├── features/
-│   ├── auth/               # LoginForm, RegisterForm, ForgotPasswordForm, schemas
-│   ├── courses/            # CourseCard, CourseForm, schemas
-│   ├── timetable/          # WeeklyCalendar, DailyAgenda
-│   ├── progress/           # (charts in components/charts)
-│   └── ai-assistant/       # ChatMessage, ChatInput, ConversationSidebar, TypingIndicator
-├── hooks/                  # useCourses, useSessions
-├── lib/                    # cn() utility (Shadcn)
-├── services/               # Axios client, auth/course/timetable/progress/assistant services
-├── store/                  # Zustand stores: auth, theme, notifications
-├── types/                  # TypeScript interfaces
-├── utils/                  # Formatting helpers
-└── constants/              # Navigation items, app config
+├── app/                          # Next.js App Router
+│   ├── api/                      # API Routes
+│   │   ├── ai/                   # AI endpoints
+│   │   │   ├── chat/             # AI chat assistant
+│   │   │   ├── generate-quiz/    # Quiz generation
+│   │   │   ├── generate-flashcards/ # Flashcard generation
+│   │   │   ├── generate-summary/ # Summary generation
+│   │   │   └── generate-test/    # Test generation
+│   │   ├── analytics/            # Performance analytics
+│   │   ├── notes/                # Notes CRUD
+│   │   ├── subjects/             # Subjects CRUD
+│   │   ├── study-plan/           # Study plan management
+│   │   └── upload/               # PDF upload & parsing
+│   ├── analytics/                # Analytics page
+│   ├── dashboard/                # Dashboard page
+│   ├── flashcards/               # Flashcards page
+│   ├── notes/                    # Notes page
+│   ├── quizzes/                  # Quizzes page
+│   ├── settings/                 # Settings page
+│   ├── study-plan/               # Study plan page
+│   ├── subjects/                 # Subjects page
+│   └── tests/                    # Written tests page
+├── components/                   # React components
+│   ├── ai-assistant/             # Chat window
+│   ├── analytics/                # Charts & performance views
+│   ├── dashboard/                # Stats cards, progress charts
+│   ├── flashcards/               # Flashcard viewer, generator
+│   ├── layout/                   # Sidebar, header, main layout
+│   ├── notes/                    # Note card, editor
+│   ├── quizzes/                  # Quiz card, generator
+│   ├── study-plan/               # Weekly plan, generator
+│   ├── subjects/                 # Subject card, create form
+│   ├── tests/                    # Test card, generator, taker
+│   ├── ui/                       # Base UI components
+│   └── upload/                   # PDF uploader
+├── hooks/                        # Custom React hooks
+├── lib/                          # Utility libraries
+│   ├── ai/                       # OpenAI integration
+│   ├── pdf/                      # PDF parser
+│   ├── db.ts                     # Prisma client
+│   ├── utils.ts                  # Helper functions
+│   └── validators.ts             # Zod schemas
+└── types/                        # TypeScript type definitions
 ```
 
-## API Integration
+## Database Schema
 
-All services fall back to mock data when the backend API is unavailable:
+The app uses SQLite with Prisma ORM. Key models:
 
-```
-services/
-├── api-client.ts           # Axios instance with JWT interceptors
-├── auth.service.ts         # login, register, forgotPassword, getProfile
-├── course.service.ts       # getAll, getById, create, update, delete
-├── timetable.service.ts    # getSessions, getSlots, toggleSession, generate
-├── progress.service.ts     # getStats, getDaily, getCourseProgress
-└── assistant.service.ts    # getConversations, getMessages, sendMessage, etc.
-```
-
-Set `NEXT_PUBLIC_API_URL` in `.env.local` to point to your backend:
-
-```bash
-cp .env.example .env.local
-```
-
-## Getting Started
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
+- **User** - User profiles
+- **Subject** - Subjects with difficulty levels
+- **StudyPlan / StudySession** - Weekly study schedules
+- **Quiz / QuizQuestion / QuizAttempt** - Quiz system
+- **FlashcardDeck / Flashcard** - Flashcard system with mastery tracking
+- **Note** - Personal, teacher, AI summary, and PDF extract notes
+- **Test / TestQuestion / TestAttempt** - Written test system
+- **WeeklyGoal** - Study hour targets per subject
+- **ChatMessage** - AI assistant conversation history
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Production build |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
+```bash
+npm run dev        # Start development server
+npm run build      # Build for production
+npm run start      # Start production server
+npm run lint       # Run ESLint
+```
+
+## License
+
+MIT

@@ -1,129 +1,191 @@
-// Auth types
-export interface User {
+export type {
+  User,
+  Subject,
+  StudyPlan,
+  StudySession,
+  Quiz,
+  QuizQuestion,
+  QuizAttempt,
+  QuizAnswer,
+  FlashcardDeck,
+  Flashcard,
+  Note,
+  Test,
+  TestQuestion,
+  TestAttempt,
+  TestAnswer,
+  WeeklyGoal,
+  ChatMessage,
+  UploadedFile,
+  SubjectDifficulty,
+  NoteType,
+  QuestionType,
+} from "@prisma/client";
+
+export interface SubjectWithRelations {
   id: string;
   name: string;
-  email: string;
-  avatar?: string;
-  createdAt: string;
+  color: string;
+  difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT";
+  userId: string;
+  studySessions: StudySessionView[];
+  quizzes: QuizView[];
+  flashcardDecks: FlashcardDeckView[];
+  notes: NoteView[];
+  weeklyGoals: WeeklyGoalView[];
 }
 
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-}
-
-export interface LoginCredentials {
-  email: string;
-  password: string;
-  rememberMe?: boolean;
-}
-
-export interface RegisterCredentials {
-  name: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-}
-
-// Course types
-export interface Course {
+export interface StudySessionView {
   id: string;
   title: string;
-  description: string;
-  difficulty: "easy" | "medium" | "hard";
-  priority: "low" | "medium" | "high";
-  studyHoursPerWeek: number;
-  deadline: string;
-  color?: string;
-  completedHours?: number;
-}
-
-// Timetable / Study session types
-export interface StudySession {
-  id: string;
-  courseName: string;
-  courseColor?: string;
+  description: string | null;
+  date: Date;
   startTime: string;
   endTime: string;
-  day: string;
   completed: boolean;
+  subjectId: string;
 }
 
-export interface TimetableSlot {
-  id: string;
-  day: number;
-  hour: number;
-  courseId: string;
-  courseName: string;
-  courseColor: string;
-  duration: number;
-}
-
-// Progress types
-export interface ProgressStats {
-  totalHoursThisWeek: number;
-  totalHoursLastWeek: number;
-  streak: number;
-  completedSessions: number;
-  totalSessions: number;
-  averageSessionDuration: number;
-}
-
-export interface DailyProgress {
-  date: string;
-  hours: number;
-  sessions: number;
-}
-
-export interface CourseProgress {
-  courseId: string;
-  courseName: string;
-  courseColor: string;
-  hoursSpent: number;
-  goalHours: number;
-  completionRate: number;
-}
-
-// AI Assistant types
-export interface Conversation {
+export interface QuizView {
   id: string;
   title: string;
-  createdAt: string;
-  updatedAt: string;
+  subjectId: string;
+  questionCount: number;
+  bestScore: number | null;
 }
 
-export interface ChatMessage {
+export interface FlashcardDeckView {
   id: string;
-  conversationId: string;
+  title: string;
+  subjectId: string;
+  cardCount: number;
+  masteredCount: number;
+}
+
+export interface NoteView {
+  id: string;
+  title: string;
+  type: "PERSONAL" | "TEACHER" | "AI_SUMMARY" | "PDF_EXTRACT";
+  subjectId: string;
+  createdAt: Date;
+}
+
+export interface WeeklyGoalView {
+  id: string;
+  weekStart: Date;
+  targetHours: number;
+  completedHours: number;
+  subjectId: string;
+}
+
+export interface ChatMessageView {
+  id: string;
   role: "user" | "assistant";
   content: string;
-  createdAt: string;
+  createdAt: Date;
 }
 
-// Notification type
-export interface AppNotification {
+export interface DashboardStats {
+  totalSubjects: number;
+  totalStudyHours: number;
+  quizzesCompleted: number;
+  flashcardsMastered: number;
+  upcomingSessions: StudySessionView[];
+  recentActivity: ActivityItem[];
+  weeklyProgress: WeeklyProgress[];
+}
+
+export interface ActivityItem {
   id: string;
+  type: "quiz" | "flashcard" | "study" | "test" | "note";
   title: string;
+  description: string;
+  timestamp: Date;
+}
+
+export interface WeeklyProgress {
+  day: string;
+  hours: number;
+  target: number;
+}
+
+export interface PerformanceData {
+  subjectPerformance: SubjectPerformance[];
+  quizScoreTrend: ScoreTrend[];
+  testScoreTrend: ScoreTrend[];
+  studyHoursTrend: StudyHoursTrend[];
+  difficultyBreakdown: DifficultyBreakdown[];
+  overallScore: number;
+}
+
+export interface SubjectPerformance {
+  subjectId: string;
+  subjectName: string;
+  color: string;
+  avgQuizScore: number;
+  avgTestScore: number;
+  studyHours: number;
+  flashcardMastery: number;
+}
+
+export interface ScoreTrend {
+  date: string;
+  score: number;
+  subject: string;
+}
+
+export interface StudyHoursTrend {
+  week: string;
+  hours: number;
+  target: number;
+}
+
+export interface DifficultyBreakdown {
+  difficulty: string;
+  count: number;
+  avgScore: number;
+}
+
+export interface AIGenerateQuizRequest {
+  subjectId: string;
+  topic: string;
+  questionCount: number;
+  difficulty: "EASY" | "MEDIUM" | "HARD";
+}
+
+export interface AIGenerateFlashcardsRequest {
+  subjectId: string;
+  topic: string;
+  cardCount: number;
+  content?: string;
+}
+
+export interface AIGenerateSummaryRequest {
+  content: string;
+  subjectId: string;
+  title: string;
+}
+
+export interface AIGenerateTestRequest {
+  subjectId: string;
+  topic: string;
+  questionCount: number;
+  questionTypes: ("WRITTEN" | "SHORT_ANSWER" | "ESSAY")[];
+  timeLimit?: number;
+}
+
+export interface AIChatRequest {
   message: string;
-  type: "info" | "success" | "warning";
-  read: boolean;
-  createdAt: string;
+  context?: string;
 }
 
-// Study preferences
-export interface StudyPreferences {
-  dailyStudyHours: number;
-  preferredStartTime: string;
-  preferredEndTime: string;
-  breakDuration: number;
-  studySessionLength: number;
-  daysAvailable: number[];
-  focusMode: "deep" | "pomodoro" | "flexible";
-}
-
-// API response wrapper
-export interface ApiResponse<T> {
-  data: T;
-  message?: string;
-  success: boolean;
+export interface StudyPlanGenerateRequest {
+  subjects: { id: string; hoursPerWeek: number }[];
+  startDate: string;
+  endDate: string;
+  preferences: {
+    preferredTimeSlots: string[];
+    sessionDuration: number;
+    breakDuration: number;
+  };
 }
